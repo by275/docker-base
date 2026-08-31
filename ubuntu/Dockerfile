@@ -7,14 +7,17 @@ FROM golang:${GOLANG_VER}-bookworm AS golang
 # 
 # BUILD
 # 
-FROM golang AS go-builder
+FROM golang AS go-cron-builder
 
 ARG GO_CRON_VER=v0.0.7
-ARG WATCHER_VER=v1.0.7b
 
 RUN \
     echo "**** build go-cron ${GO_CRON_VER} ****" && \
     go install github.com/by275/go-cron@${GO_CRON_VER}
+
+FROM golang AS watcher-builder
+
+ARG WATCHER_VER=v1.0.7b
 
 RUN \
     echo "**** build watcher ${WATCHER_VER} ****" && \
@@ -57,5 +60,6 @@ RUN \
 FROM scratch
 LABEL maintainer="by275"
 LABEL org.opencontainers.image.source=https://github.com/by275/docker-base
-COPY --from=go-builder /go/bin/ /go/bin/
+COPY --from=go-cron-builder /go/bin/ /go/bin/
+COPY --from=watcher-builder /go/bin/ /go/bin/
 COPY --from=ubuntu-builder /s6/ /s6/

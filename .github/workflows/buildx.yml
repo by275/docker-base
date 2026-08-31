@@ -18,7 +18,17 @@ jobs:
       packages: write
     strategy:
       matrix:
-        tag: [alpine, alpine3.21, alpine3.22, alpine3.23, alpine3.24]
+        include:
+          - tag: alpine
+            cache_mode: max
+          - tag: alpine3.21
+            cache_mode: min
+          - tag: alpine3.22
+            cache_mode: min
+          - tag: alpine3.23
+            cache_mode: min
+          - tag: alpine3.24
+            cache_mode: min
     steps:
       -
         name: Checkout
@@ -45,6 +55,9 @@ jobs:
           tags: |
             ${{ env.IMAGE_NAME }}:${{ matrix.tag }}
           platforms: linux/amd64,linux/arm/v7,linux/arm64
+          cache-from: type=registry,ref=${{ env.IMAGE_NAME }}:${{ matrix.tag }}-buildcache
+          cache-to: type=registry,ref=${{ env.IMAGE_NAME }}:${{ matrix.tag }}-buildcache,mode=${{ matrix.cache_mode }}
+          no-cache: ${{ github.event_name == 'schedule' }}
           push: true
       -
         name: Send Notification
@@ -65,12 +78,16 @@ jobs:
         include:
           - tag: ubuntu
             qemu_image: tonistiigi/binfmt:latest
+            cache_mode: max
           - tag: ubuntu22.04
             qemu_image: tonistiigi/binfmt:qemu-v8.0.4-33
+            cache_mode: min
           - tag: ubuntu24.04
             qemu_image: tonistiigi/binfmt:latest
+            cache_mode: min
           - tag: ubuntu26.04
             qemu_image: tonistiigi/binfmt:latest
+            cache_mode: min
     steps:
       -
         name: Checkout
@@ -100,6 +117,9 @@ jobs:
           tags: |
             ${{ env.IMAGE_NAME }}:${{ matrix.tag }}
           platforms: linux/amd64,linux/arm/v7,linux/arm64
+          cache-from: type=registry,ref=${{ env.IMAGE_NAME }}:${{ matrix.tag }}-buildcache
+          cache-to: type=registry,ref=${{ env.IMAGE_NAME }}:${{ matrix.tag }}-buildcache,mode=${{ matrix.cache_mode }}
+          no-cache: ${{ github.event_name == 'schedule' }}
           push: true
       -
         name: Send Notification
