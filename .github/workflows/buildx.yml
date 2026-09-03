@@ -29,6 +29,9 @@ jobs:
             cache_mode: min
           - tag: alpine3.24
             cache_mode: min
+    concurrency:
+      group: ${{ github.workflow }}-${{ matrix.tag }}
+      cancel-in-progress: false
     steps:
       -
         name: Checkout
@@ -88,6 +91,9 @@ jobs:
           - tag: ubuntu26.04
             qemu_image: tonistiigi/binfmt:latest
             cache_mode: min
+    concurrency:
+      group: ${{ github.workflow }}-${{ matrix.tag }}
+      cancel-in-progress: false
     steps:
       -
         name: Checkout
