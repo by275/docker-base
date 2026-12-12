@@ -21,13 +21,13 @@ jobs:
         include:
           - tag: alpine
             cache_mode: max
-          - tag: alpine3.21
-            cache_mode: min
           - tag: alpine3.22
             cache_mode: min
           - tag: alpine3.23
             cache_mode: min
           - tag: alpine3.24
+            cache_mode: min
+          - tag: alpine3.25
             cache_mode: min
     concurrency:
       group: ${{ github.workflow }}-${{ matrix.tag }}

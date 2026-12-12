@@ -1,4 +1,4 @@
-ARG ALPINE_VER=3.21
+ARG ALPINE_VER=3.25
 
 FROM alpine:${ALPINE_VER}
 LABEL maintainer="by275"
